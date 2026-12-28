@@ -1100,14 +1100,10 @@ export default function MosaicStage({
       }
     }
 
-    // 2. Draw the moving sentences on top with a thin dark shadow for readability.
+    // 2. Draw the moving sentences on top with a fast 1px dark shadow (no shadowBlur).
     ctx.save();
     ctx.setTransform(canvasScale, 0, 0, canvasScale, -srcX * canvasScale, -srcY * canvasScale);
     ctx.textBaseline = "alphabetic";
-    ctx.shadowColor = "rgba(18, 10, 5, 0.88)";
-    ctx.shadowBlur = 3;
-    ctx.shadowOffsetX = 0;
-    ctx.shadowOffsetY = 1;
 
     const cellsList = cellsRef.current;
     for (let i = 0; i < cellsList.length; i++) {
@@ -1146,6 +1142,13 @@ export default function MosaicStage({
       ctx.font = `700 ${cell.fontSize}px "${cell.family}", "Noto Sans", sans-serif`;
       (ctx as CanvasRenderingContext2D & { direction: string }).direction = cell.dir;
       ctx.textAlign = cell.dir === "rtl" ? "right" : "left";
+
+      // Thin crisp dark shadow (10x faster than canvas shadowBlur)
+      ctx.globalAlpha = unitAlpha * 0.72;
+      ctx.fillStyle = "#120A05";
+      for (const seg of cell.segments) {
+        ctx.fillText(seg.text, drawX + seg.dx, baseline + 1.2);
+      }
 
       // Sepia version at (ox, oy)
       const sepiaAlpha = unitAlpha * (1 - glow);
@@ -1243,11 +1246,11 @@ export default function MosaicStage({
     const tar = viewTarRef.current;
     const vel = viewVelRef.current;
 
-    // Interpolate zoom, pan & colour with matched critically damped springs
-    // so zoom-in and zoom-out ease in perfect sync without edge-clamp kinks.
-    const omegaZoom = 6.5;
-    const omegaPan = 7.5;
-    const omegaColour = 7.0;
+    // Responsive pan & spotlight on touch; smooth ease back on release.
+    const isHolding = holdingIdRef.current != null && progressRef.current >= REVEAL_MS;
+    const omegaZoom = isHolding ? 9.5 : 6.5;
+    const omegaPan = isHolding ? 15.0 : 7.5;
+    const omegaColour = isHolding ? 12.0 : 7.0;
 
     const [nextLogZoom, nextZoomVel] = springStep(
       Math.log(Math.max(1, cur.zoom)),
@@ -1277,9 +1280,8 @@ export default function MosaicStage({
     colourAlphaRef.current = clamp(nextCol, 0, 1);
 
     if (pt) {
-      const pDamp = 1 - Math.exp(-dtSec * 14);
-      pointerCurRef.current.x += (pt.x - pointerCurRef.current.x) * pDamp;
-      pointerCurRef.current.y += (pt.y - pointerCurRef.current.y) * pDamp;
+      pointerCurRef.current.x = pt.x;
+      pointerCurRef.current.y = pt.y;
     }
     viewCurRef.current = clampView(cur);
     if (viewSettled()) {
@@ -1692,6 +1694,7 @@ export default function MosaicStage({
     const yOffset = e.pointerType === "mouse" ? 0 : Math.min(72, rect.height * 0.16) / rect.height;
     const yRatio = clamp((e.clientY - rect.top) / rect.height - yOffset, 0, 1);
     pointerRatioRef.current = { x: xRatio, y: yRatio };
+    pointerCurRef.current = { x: xRatio, y: yRatio };
 
     const view = clampView(viewCurRef.current);
     const srcW = MOSAIC_W / view.zoom;

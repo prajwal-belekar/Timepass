@@ -18,7 +18,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#170D06",
+  themeColor: "#0F0D14",
 };
 
 function SnowflakeMark() {

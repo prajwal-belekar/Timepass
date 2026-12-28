@@ -7,8 +7,8 @@ html {
 }
 
 ::selection {
-  background: #f2b133;
-  color: #2b1b12;
+  background: #f0c878;
+  color: #17131e;
 }
 
 @keyframes marquee-x {

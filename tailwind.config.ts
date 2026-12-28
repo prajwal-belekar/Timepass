@@ -9,21 +9,21 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        // Dark-brown studio palette
-        espresso: "#170D06",
-        backdrop: "#1D1108",
-        panel: "#2A1A0E",
-        panelEdge: "#4A2E18",
-        paper: "#1D1108",
-        cream: "#FFF3DC",
-        ink: "#221305",
-        cocoa: "#D8B98F",
-        brand: "#D97B3F",
-        branddark: "#B85C26",
+        // Midnight-frost studio palette for Snowflakes
+        espresso: "#0F0D14",
+        backdrop: "#15121C",
+        panel: "#1C1826",
+        panelEdge: "#352E47",
+        paper: "#15121C",
+        cream: "#FAF4EA",
+        ink: "#17131E",
+        cocoa: "#CCC2D6",
+        brand: "#D4844E",
+        branddark: "#B46432",
         leaf: "#9DBE7A",
-        marigold: "#E9B45B",
-        peach: "#FFC09A",
-        rosewood: "#8A4B2F",
+        marigold: "#F0C878",
+        peach: "#FFD0B0",
+        rosewood: "#7E4B45",
       },
       fontFamily: {
         display: ['"Baloo 2"', '"Noto Sans Devanagari"', "system-ui", "sans-serif"],
