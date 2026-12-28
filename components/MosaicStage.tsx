@@ -365,6 +365,7 @@ export default function MosaicStage({
   const underlayRef = useRef<HTMLCanvasElement | null>(null);
   const fallbackRef = useRef<HTMLCanvasElement | null>(null);
   const colourMaskRef = useRef<HTMLCanvasElement | null>(null);
+  const photoBlurRef = useRef<{ src: CanvasImageSource; canvas: HTMLCanvasElement } | null>(null);
   const typedCacheRef = useRef<{
     canvas: HTMLCanvasElement;
     fontSize: number;
@@ -1042,11 +1043,23 @@ export default function MosaicStage({
     const maxDist = radius * 1.18;
     const t = prefersReducedMotion() ? 0 : waveTimeRef.current;
 
-    // 1. Draw the matching region of the original photo (no text) onto an
-    //    offscreen canvas with blur(4px) brightness(1.25) saturate(1.1),
-    //    masked radially (opaque to 65% radius, fading to 0 at edge).
+    // 1. Draw the matching region of the pre-blurred/brightened photo (no per-frame
+    //    CPU blur filter, so zoom-in & zoom-out stay locked at 60+ fps).
     const photoSrc = photoRef.current ?? colourArtworkRef.current ?? artworkRef.current;
     if (photoSrc) {
+      if (!photoBlurRef.current || photoBlurRef.current.src !== photoSrc) {
+        const blurred = document.createElement("canvas");
+        blurred.width = MOSAIC_W / 2;
+        blurred.height = MOSAIC_H / 2;
+        const bctx = blurred.getContext("2d");
+        if (bctx) {
+          bctx.filter = "blur(4px) brightness(1.12) saturate(1.08)";
+          bctx.drawImage(photoSrc, 0, 0, blurred.width, blurred.height);
+          bctx.filter = "none";
+        }
+        photoBlurRef.current = { src: photoSrc, canvas: blurred };
+      }
+
       if (!colourMaskRef.current) colourMaskRef.current = document.createElement("canvas");
       const mask = colourMaskRef.current;
       if (mask.width !== hw || mask.height !== hh) {
@@ -1059,9 +1072,7 @@ export default function MosaicStage({
         mctx.globalCompositeOperation = "source-over";
         mctx.clearRect(0, 0, hw, hh);
         mctx.setTransform(canvasScale, 0, 0, canvasScale, -srcX * canvasScale, -srcY * canvasScale);
-        mctx.filter = "blur(4px) brightness(1.12) saturate(1.08)";
-        mctx.drawImage(photoSrc, 0, 0, MOSAIC_W, MOSAIC_H);
-        mctx.filter = "none";
+        mctx.drawImage(photoBlurRef.current.canvas, 0, 0, MOSAIC_W, MOSAIC_H);
 
         const pxCanvas = pointerCurRef.current.x * hw;
         const pyCanvas = pointerCurRef.current.y * hh;
@@ -1232,10 +1243,11 @@ export default function MosaicStage({
     const tar = viewTarRef.current;
     const vel = viewVelRef.current;
 
-    // Interpolate in log(zoom) space so visual zoom-in & zoom-out speed feels uniform
-    const omegaZoom = 7.5;
-    const omegaPan = 9.0;
-    const omegaColour = 8.5;
+    // Interpolate zoom, pan & colour with matched critically damped springs
+    // so zoom-in and zoom-out ease in perfect sync without edge-clamp kinks.
+    const omegaZoom = 6.5;
+    const omegaPan = 7.5;
+    const omegaColour = 7.0;
 
     const [nextLogZoom, nextZoomVel] = springStep(
       Math.log(Math.max(1, cur.zoom)),
