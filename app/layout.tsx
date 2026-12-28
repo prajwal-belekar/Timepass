@@ -21,10 +21,22 @@ export const viewport: Viewport = {
   themeColor: "#170D06",
 };
 
-function HeartMark() {
+function SnowflakeMark() {
   return (
-    <svg viewBox="0 0 24 24" className="h-6 w-6 text-marigold" fill="currentColor" aria-hidden="true">
-      <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+    <svg
+      viewBox="0 0 24 24"
+      className="h-6 w-6 text-marigold"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.9"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M12 2v20M4.93 7l14.14 10M19.07 7L4.93 17" />
+      <path d="M9.5 4.5L12 7l2.5-2.5M9.5 19.5L12 17l2.5 2.5" />
+      <path d="M4.5 10.2L7.5 9.4l-.8-3M19.5 13.8l-3 .8.8 3" />
+      <path d="M19.5 10.2l-3-.8.8-3M4.5 13.8l3 .8-.8 3" />
     </svg>
   );
 }
@@ -41,22 +53,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <header className="sticky top-0 z-40 border-b border-white/10 bg-espresso/90 backdrop-blur transition-colors duration-300">
           <div className="mx-auto flex max-w-[1440px] items-center justify-between px-3 py-2.5 sm:px-6 sm:py-3">
             <Link href="/" className="flex items-center gap-1.5 transition-opacity duration-200 hover:opacity-90 active:scale-[0.98]" aria-label={`${BRAND.name} home`}>
-              <HeartMark />
+              <SnowflakeMark />
               <span className="font-display text-[1.2rem] font-extrabold leading-none tracking-tight text-cream sm:text-[1.35rem]">
                 {BRAND.name}
               </span>
             </Link>
-            <nav className="flex items-center gap-0.5 text-xs font-bold text-cocoa sm:gap-1 sm:text-sm" aria-label="Main">
-              <Link href="/#studio" className="rounded-full px-2.5 py-1.5 transition duration-200 ease-out hover:bg-white/10 hover:text-cream active:scale-[0.97] sm:px-3">
-                Studio
-              </Link>
-              <Link href="/cinematic" className="rounded-full px-2.5 py-1.5 transition duration-200 ease-out hover:bg-white/10 hover:text-cream active:scale-[0.97] sm:px-3">
-                Cinematic
-              </Link>
-              <Link href="/privacy" className="rounded-full px-2.5 py-1.5 transition duration-200 ease-out hover:bg-white/10 hover:text-cream active:scale-[0.97] sm:px-3">
-                Privacy
-              </Link>
-            </nav>
           </div>
         </header>
 

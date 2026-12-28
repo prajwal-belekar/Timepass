@@ -3,9 +3,9 @@
  * download filename all read from this one file.
  */
 export const BRAND = {
-  name: "KahoNa",
+  name: "Snowflakes",
   tagline: "तुमसे प्यार है — in 60 languages",
-  supportEmail: "namaste@kahona.in",
+  supportEmail: "hello@snowflakes.in",
 } as const;
 
 /**

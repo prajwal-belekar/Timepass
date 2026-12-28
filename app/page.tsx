@@ -24,7 +24,7 @@ export default function HomePage() {
               >
                 {lang.text}
                 <span className="text-marigold" aria-hidden="true">
-                  ♥
+                  ❄
                 </span>
               </span>
             ))}
